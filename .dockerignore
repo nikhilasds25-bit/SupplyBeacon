@@ -15,6 +15,8 @@
 !data/processed/electronics_supplychain_dataset.csv
 !data/risk_prediction/
 !data/risk_prediction/risk_scores.csv
+!data/weather_forecasts/
+!data/weather_forecasts/india_weather_forecast_2026-11-20.csv
 !deploy/
 !deploy/start.py
 !deploy/audit_seed.py

@@ -76,6 +76,9 @@ def test_weather_observation_and_forecast_remain_separate() -> None:
     assert city["observations"][0]["temperature_c"] == 29.0
     assert city["forecasts"][0]["record_kind"] == "DAILY_FORECAST"
     assert city["forecasts"][0]["temperature_c"] is None
+    assert len(live["forecast_warnings"]) == 36
+    assert live["weather_intelligence_summary"]["observations_provided"] is False
+    assert live["weather_forecast_timezone"] == "Asia/Kolkata"
 
 
 def test_freshness_and_dynamic_coverage_propagate() -> None:

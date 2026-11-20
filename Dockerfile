@@ -27,6 +27,7 @@ COPY data/gnn_prediction/node_embeddings.csv ./data/gnn_prediction/node_embeddin
 COPY data/processed/brand_supplier_mapping.csv ./data/processed/brand_supplier_mapping.csv
 COPY data/processed/electronics_supplychain_dataset.csv ./data/processed/electronics_supplychain_dataset.csv
 COPY data/risk_prediction/risk_scores.csv ./data/risk_prediction/risk_scores.csv
+COPY data/weather_forecasts ./data/weather_forecasts
 COPY deploy/seed/current ./deploy/seed/current
 COPY deploy/seed/analysis/dataco/modeling ./deploy/seed/analysis/dataco/modeling
 COPY deploy/seed-manifest.json ./deploy/seed-manifest.json

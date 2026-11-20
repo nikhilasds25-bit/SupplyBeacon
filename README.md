@@ -120,6 +120,8 @@ Risk levels use thresholds of **0.30 Medium**, **0.60 High**, and **0.85 Critica
 
 Implemented provider adapters include NewsAPI, NewsData.io, Currents, OpenWeather, and WeatherAPI. Collection depends on configured backend keys and provider availability. Location validation, event time validity, operational relevance rules, and approved graph paths constrain which evidence contributes to exposure. Regional warnings indicate regional scenario exposure; they do not prove an incident at a particular warehouse. A refresh with no accepted external records preserves the previous snapshot instead of presenting an empty refresh as success.
 
+The India-wide forecast feed in `data/weather_forecasts/` is a demo dataset displayed alongside (not mixed into) live weather observations in Live Situation and `/current/weather`. Each warning retains its source reference and explicit validity window; its risk score is labeled synthetic, and no measured observation is supplied. State-level graph exposure is only a potential match using existing location and inventory edges: forecast records do not create operational events, `AFFECTS` edges, or updates to current risk scores.
+
 Evidence labels include `OBSERVED`, `EXTERNAL_API`, `DERIVED`, `SIMULATED`, `MODEL_OUTPUT`, and `USER_ENTERED`. A legacy `MODEL_OUTPUT` label on risk evidence does not make a deterministic score a learned prediction. Source records, timestamps, graph paths, field provenance, and freshness metadata supply the context needed to interpret each answer. The published graph and event files are historical snapshots. Local `data/current/` files are retained snapshots too: the directory name, a LIVE interface badge, or an `EXTERNAL_API` label does not establish a fresh provider call. Genuine live external intelligence requires a successful configured collection with recent source/fetch timestamps and valid location and temporal evidence. Simulated network mappings and derived risk remain simulated/derived after refresh. Check System & Provenance before interpreting any retained record as current.
 
 ## GraphRAG and LangGraph grounded answers
@@ -226,7 +228,7 @@ python -m pip install pytest httpx
 python -m pytest tests -q
 ```
 
-The suite covers risk components and watchlists, temporal eligibility, source failures, location safety, weather resolution, grounded query domains, LangGraph routing, scenario semantics, catalog/inventory separation, master-data imports and overlays, current-state storage, and API security boundaries. Its startup hook can seed a missing current snapshot; use a disposable checkout or an isolated current-data directory when testing.
+The suite covers risk components and watchlists, temporal eligibility, source failures, location safety, weather resolution and forecast validity/provenance, grounded query domains, LangGraph routing, scenario semantics, catalog/inventory separation, master-data imports and overlays, current-state storage, and API security boundaries. Its startup hook can seed a missing current snapshot; use a disposable checkout or an isolated current-data directory when testing.
 
 Frontend checks:
 

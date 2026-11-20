@@ -11,9 +11,95 @@ export type Entity = {
 }
 export type Event = { event_id?: string|number; title?: string; event_type?: string; event_domain?: string; source_channel?: string; location?: string; severity?: RiskLevel|string; risk_score?: number; impact_type?: string; impact_level?: string; possible_supply_chain_effect?: string; operationally_relevant?: boolean; event_class?: string; event_start?: string|null; event_end?: string|null; event_status?: 'ACTIVE'|'UPCOMING'|'EXPIRED'|'UNKNOWN'|string; temporal_confidence?: string; temporal_basis?: string; [key:string]: unknown }
 export type CurrentSummary = { operational_events:number; affected_warehouses:number; risky_products:number; risky_suppliers:number; high_critical_nodes:number; graph_nodes:number; graph_edges:number; overall_risk_level:string; risk_counts?:Record<string, Record<string, number>> }
+export type CurrentWeather = Record<string,unknown> & {
+  cities?:Record<string,Record<string,unknown>>
+  forecast_warnings:ForecastWarning[]
+  weather_intelligence_summary:WeatherIntelligenceSummary
+  weather_forecast_source:string
+  weather_forecast_timezone:string
+}
 export type LiveSignal = {event_id?:string|number;title:string;event_type:string;category:string;source_channel:string;location:string;timestamp?:string;event_status:string;severity:string;event_class:string;operational_eligible:boolean;operational_reason:string;temporal_basis:string;event_start?:string|null;event_end?:string|null;graph_resolution:{resolved:boolean;warehouse_ids:string[];location_ids:string[]};risk_contribution:string}
 export type WeatherRecord = {city:string;provider:string;record_kind:'OBSERVATION'|'DAILY_FORECAST'|'ALERT'|string;condition:string;temperature_c?:number|null;rainfall_mm:Record<string,number>;wind:Record<string,number>;timestamp?:string|null;forecast_date?:string|null;active_signal:boolean;operational_impact:boolean;operational_significance:string}
-export type LiveSituation = {generated_at:string;last_refreshed?:string;freshness:Record<string,unknown>;summary:{candidate_events:number;active_signals:number;active_weather_signals:number;recent_news_signals:number;operational_events:number;graph_resolved_events:number;affected_warehouses:number;network_risk:string};signals:LiveSignal[];active_signals:LiveSignal[];weather:Array<{city:string;available:boolean;observations:WeatherRecord[];forecasts:WeatherRecord[];alerts:WeatherRecord[]}>;coverage:{required:number;represented:number;missing:string[];locations:string[]};news:{relevant_candidates:LiveSignal[];filtered_non_operational:LiveSignal[]};why_risk:{headline:string;explanation:string;pipeline:Array<{label:string;count?:number;value?:string}>}}
+export type ForecastExposure = {
+  status:string
+  basis:string
+  scope?:string
+  warehouse_count:number|null
+  product_count:number|null
+  supplier_count:number|null
+  warehouses:Array<{node_id:string;name:string;city:string;state:string;location_ids:string[];scope:string;provenance:string}>
+  locations:Array<{node_id:string;name:string;city:string;state:string}>
+  products:Array<{node_id:string;name:string;warehouse_ids:string[];relationship:string;provenance:string}>
+  suppliers:Array<{node_id:string;name:string;relationship_path:string}>
+  graph_evidence:Array<{supplier_id:string;brand_id:string;product_id:string;warehouse_id:string;relationships:Array<{source:string;target:string;relationship:string;provenance:string}>}>
+  weather_location_paths:Array<{forecast_record_id:string;state_or_ut:string;location_id:string;warehouse_id:string;relationships:Array<{source:string;target:string;relationship:string;provenance:string}>}>
+  product_paths:Array<{product_id:string;warehouse_id:string;relationships:Array<{source:string;target:string;relationship:string;provenance:string}>}>
+  catalog_only_relationships_used:boolean
+}
+export type ForecastWarning = {
+  record_id:string
+  state_or_ut:string
+  meteorological_area:string
+  weather_signal:string
+  forecast_category:string
+  warning_category:string
+  warning_categories:string[]
+  alert_severity:string
+  risk_level:string
+  simulated_risk_score_0_100:number|null
+  risk_score_provenance:string
+  forecast_valid_from_ist:string
+  forecast_valid_to_ist:string
+  published_at:string
+  observed_at:string|null
+  source_updated_at:string|null
+  event_start:string
+  event_end:string
+  event_status:'ACTIVE'|'UPCOMING'|'EXPIRED'|'UNKNOWN'|string
+  temporal_basis:string
+  source_name:string
+  source_url:string
+  weather_evidence_type:string
+  measured_weather_observation:string
+  record_mode:string
+  notes:string
+  provenance:string[]
+  is_heavy_rain_warning:boolean
+  is_severe_weather_warning:boolean
+  operational_disruption_confirmed:boolean
+  exposure:ForecastExposure
+}
+export type WeatherIntelligenceSummary = {
+  dataset_id:string
+  dataset_name:string
+  dataset_date:string
+  states_uts_covered:number
+  record_count:number
+  heavy_rain_warning_count:number
+  severe_weather_warning_count:number
+  event_status_counts:Record<string,number>
+  warning_category_counts:Record<string,number>
+  provenance:string[]
+  risk_scores_are_simulated:boolean
+  observations_provided:boolean
+  operational_disruptions_confirmed:number
+}
+export type LiveSituation = {
+  generated_at:string
+  last_refreshed?:string
+  freshness:Record<string,unknown>
+  summary:{candidate_events:number;active_signals:number;active_weather_signals:number;recent_news_signals:number;operational_events:number;graph_resolved_events:number;affected_warehouses:number;network_risk:string}
+  signals:LiveSignal[]
+  active_signals:LiveSignal[]
+  weather:Array<{city:string;available:boolean;observations:WeatherRecord[];forecasts:WeatherRecord[];alerts:WeatherRecord[]}>
+  forecast_warnings:ForecastWarning[]
+  weather_intelligence_summary:WeatherIntelligenceSummary
+  weather_forecast_source:string
+  weather_forecast_timezone:string
+  coverage:{required:number;represented:number;missing:string[];locations:string[]}
+  news:{relevant_candidates:LiveSignal[];filtered_non_operational:LiveSignal[]}
+  why_risk:{headline:string;explanation:string;pipeline:Array<{label:string;count?:number;value?:string}>}
+}
 export type Snapshot = { summary:CurrentSummary; liveSituation:LiveSituation; entities:Entity[]; products:Entity[]; warehouses:Entity[]; suppliers:Entity[]; events:Event[]; metadata:Record<string,unknown>; graph_paths?: unknown[]; provenance:'DERIVED / RULE_BASED'|'DEMO FALLBACK'; error?:string; retry?:()=>void }
 export type ImpactTrace = { event:Event; graph_event_node_id:string; warehouses:Array<{node_id:string;name:string;product_ids:string[];location_ids?:string[]}>; product_ids:string[]; supplier_ids:string[]; product_paths?:unknown[]; supplier_paths?:Array<{supplier_id:string;brand_id:string;product_id:string;warehouse_id:string;location_ids:string[];event_id:string}>; risk_levels:Record<string,number>; product_risk_levels?:Record<string,number>; network_risk_levels?:Record<string,number>; provenance:string }
 export type RiskWatchlistRow = {entity_id:string;entity_name:string;entity_type:string;risk_score:number|null;risk_level:string;risk_availability:string;operational_event_count:number;active_signal_count:number;top_event:string|null;top_event_severity:string|null;location:string|null;inventory_relationship_available:boolean|null;catalog_only:boolean|null;risk_components:Record<string,number|null>;reason:string;updated_at:string|null}
@@ -121,7 +207,7 @@ export function getWarehouse(nodeId:string){return request<Entity>(`/current/war
 export function getWarehouseCatalog(nodeId:string){return request<CatalogAssociation[]>(`/current/warehouse-catalog/${encodeURIComponent(nodeId)}`)}
 export function getSuppliers(){return request<Entity[]>('/current/suppliers')}
 export function getCurrentMetadata(){return request<Record<string,unknown>>('/current/metadata')}
-export function getCurrentWeather(){return request<Record<string,unknown>>('/current/weather')}
+export function getCurrentWeather(){return request<CurrentWeather>('/current/weather')}
 export function getCurrentImpact(){return request<ImpactTrace[]>('/current/impact')}
 export function getCurrentRiskWatchlist(entityType:'Warehouse'|'Product'|'Supplier'='Warehouse'){return request<RiskWatchlistRow[]>(`/current/risk-watchlist?entity_type=${entityType}`)}
 export function getLiveSituation(){return request<LiveSituation>('/current/live-situation')}

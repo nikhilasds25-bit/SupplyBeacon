@@ -153,3 +153,25 @@ header{height:70px;border-bottom:1px solid #1c2a40;display:flex;align-items:cent
 @keyframes beacon-sweep{0%,100%{opacity:.62;transform:scaleX(.94)}50%{opacity:.95;transform:scaleX(1.04)}}
 @media(max-width:760px){.login-card{background:rgba(7,13,26,.5)}}
 @media(prefers-reduced-motion:reduce){.login-card,.login-card:before,.supplybeacon-mark .beacon-beam{animation:none}.login-card .primary,.form-row a,.signup a,.login-card label>input:not([type=checkbox]),.password-field input{transition:none}}
+.forecast-warning-summary{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
+.forecast-warning-summary span,.forecast-warning-provenance{border:1px solid #513c52;border-radius:999px;padding:5px 8px;color:#e3b2c2;font-size:9px}
+.forecast-warning-filters{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.forecast-warning-filters label{display:grid;gap:5px;color:#9aaac0;font-size:10px}
+.forecast-warning-filters select{min-width:190px;background:#0c1626;border:1px solid #2b3b56;border-radius:7px;color:#fff;padding:8px;font-size:11px}
+.forecast-warning-list{border-top:1px solid #26354d}
+.forecast-warning{border-bottom:1px solid #26354d}
+.forecast-warning-main{width:100%;display:grid;grid-template-columns:1fr 1.2fr .8fr 1.3fr auto;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:12px 2px;cursor:pointer}
+.forecast-warning-main:hover{background:#18263b66}
+.forecast-warning-main>span{min-width:0}
+.forecast-warning-main strong,.forecast-warning-main small{display:block;overflow:hidden;text-overflow:ellipsis}
+.forecast-warning-main strong{font-size:10px;line-height:1.45}
+.forecast-warning-main small{margin-top:4px;color:#8191a9;font-size:9px;line-height:1.4}
+.forecast-warning-place strong{color:#f3c6d3}
+.forecast-warning-provenance{white-space:nowrap;text-align:center}
+.forecast-warning-detail{padding:10px 12px 14px;border-left:2px solid #b7557a;background:#0c1728;color:#aab8ca;font-size:10px;line-height:1.6}
+.forecast-warning-detail p{margin:5px 0}
+.forecast-warning-detail ul{margin:5px 0;padding-left:20px}
+.forecast-warning-detail a{color:#ff9fbd}
+.weather-provenance-label,.weather-provenance-note{color:#d59aae;font-size:10px;line-height:1.5}
+@media(max-width:900px){.forecast-warning-main{grid-template-columns:1fr 1fr}.forecast-warning-provenance{grid-column:1/-1;width:max-content}}
+@media(max-width:520px){.forecast-warning-main{grid-template-columns:1fr}.forecast-warning-filters label,.forecast-warning-filters select{width:100%}}

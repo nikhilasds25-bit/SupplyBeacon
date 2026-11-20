@@ -28,6 +28,7 @@ from src.graphrag.explanation_builder import build_explanation
 from src.dynamic_risk.current_state import CURRENT_DIR, bootstrap_current_data, freshness_status, load_current_state
 from src.dynamic_risk.live_situation import build_live_situation
 from src.dynamic_risk.refresh_current_state import refresh_current_state
+from src.dynamic_risk.weather_forecasts import WeatherForecastDataError, load_india_weather_forecasts
 from src.dynamic_risk.risk_views import COMPONENTS, network_summary, numeric as risk_numeric, risk_availability, watchlist
 from src.event_extraction.temporal_validity import apply_runtime_temporal_status, is_currently_eligible
 from src.agentic.service import run_agentic_query
@@ -430,7 +431,21 @@ def current_weather() -> dict[str, Any]:
     if not path.exists():
         raise HTTPException(status_code=404, detail="Current weather artifact not found")
     with path.open(encoding="utf-8") as handle:
-        return json.load(handle)
+        weather = json.load(handle)
+    try:
+        graph = load_current_state().get("graph")
+        forecasts = load_india_weather_forecasts(graph=graph)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="India-wide forecast data is unavailable") from exc
+    except WeatherForecastDataError as exc:
+        raise HTTPException(status_code=500, detail=f"India-wide forecast data is invalid: {exc}") from exc
+    return {
+        **weather,
+        "forecast_warnings": forecasts["forecast_warnings"],
+        "weather_intelligence_summary": forecasts["summary"],
+        "weather_forecast_source": forecasts["source"],
+        "weather_forecast_timezone": forecasts["timezone"],
+    }
 
 
 @app.get("/current/live-situation")

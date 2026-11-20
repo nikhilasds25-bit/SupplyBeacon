@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from src.event_extraction.temporal_validity import apply_runtime_temporal_status, is_currently_eligible
+from src.dynamic_risk.weather_forecasts import load_india_weather_forecasts
 from src.external_data.weather_collector import warehouse_weather_locations
 from .risk_views import network_summary
 
@@ -175,6 +176,7 @@ def build_live_situation(state: dict[str, Any], freshness: dict[str, Any]) -> di
     overall = network["overall_risk_level"]
     affected_warehouses = sorted({warehouse for item in resolved for warehouse in item["graph_resolution"]["warehouse_ids"]})
     metadata = state.get("metadata", {})
+    forecast_feed = load_india_weather_forecasts(graph=graph)
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "last_refreshed": metadata.get("pipeline_run_timestamp") or metadata.get("run_timestamp"),
@@ -196,6 +198,10 @@ def build_live_situation(state: dict[str, Any], freshness: dict[str, Any]) -> di
         "signals": signals,
         "active_signals": active,
         "weather": weather_rows,
+        "forecast_warnings": forecast_feed["forecast_warnings"],
+        "weather_intelligence_summary": forecast_feed["summary"],
+        "weather_forecast_source": forecast_feed["source"],
+        "weather_forecast_timezone": forecast_feed["timezone"],
         "coverage": {
             "required": len(precise_locations),
             "represented": sum(1 for city in precise_locations if city.casefold() in represented),
