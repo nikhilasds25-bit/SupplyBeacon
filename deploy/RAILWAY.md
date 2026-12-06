@@ -8,7 +8,8 @@ enables auto-deployment. Review and publish the files manually first.
 
 The repository-root Dockerfile uses the official Python 3.13 Debian Bookworm
 image pinned by manifest digest. `requirements-api.lock` pins the complete
-50-package Linux amd64 / CPython 3.13 dependency closure with wheel hashes.
+52-package Linux amd64 / CPython 3.13 dependency closure with wheel hashes,
+including the XLSX BOM parser and its XML dependency.
 `requirements-api.txt` contains the same versions for local installation,
 plus a Windows-only colorama requirement. `requirements-test.txt` adds pytest
 and explicitly declares the `httpx` client used by FastAPI tests. `httpx2` is
@@ -77,13 +78,19 @@ After reviewing and manually publishing the prepared files:
 | `SUPPLYBEACON_CURRENT_DATA_DIR` | `/app/data/persistent/current` |
 | `SUPPLYBEACON_MASTER_DB_PATH` | `/app/data/persistent/master/supplybeacon_master.db` |
 | `SUPPLYBEACON_MASTER_GENERATED_DIR` | `/app/data/persistent/master/generated` |
+| `SUPPLYBEACON_IMD_CAP_ARCHIVE_PATH` | `/app/data/persistent/imd_cap_archive.sqlite3` |
+| `SUPPLYBEACON_IMD_CAP_BACKUP_DIR` | `/app/data/persistent/backups` |
+| `SUPPLYBEACON_IMD_POLL_INTERVAL_SECONDS` | `900` (allowed range 60-86400) |
+| `SUPPLYBEACON_IMD_CAP_BACKUP_KEEP` | `7` |
 | `PORT` | Supplied by Railway; do not hard-code it |
 
-These non-secret defaults are already in the Docker image. The entry point
-refuses to start if writes or optional LLM use is enabled; it also disables
-inherited tracing flags. On Railway it requires the volume environment
-variable and checks that all three runtime paths are inside the mounted
-volume. This validates configuration, not the storage provider's durability.
+The current/master path defaults are in the Docker image; configure the IMD
+archive, backup directory, and polling interval explicitly as shown. The entry
+point refuses to start if writes or optional LLM use is enabled; it also
+disables inherited tracing flags. On Railway it requires the volume
+environment variable and checks that all five runtime paths are inside the
+mounted volume. This validates configuration, not the storage provider's
+durability.
 
 The image retains the base image's root user because Railway volumes are
 root-owned. This is a deliberate minimal compatibility choice, not non-root
@@ -99,6 +106,18 @@ repaired automatically; restore a reviewed backup rather than deleting data.
 Enable Railway volume backups before storing valuable runtime state. One
 volume/replica and SQLite are the supported arrangement; multi-replica writes
 and zero-downtime volume handover have not been verified.
+
+The existing API lifespan starts one IMD polling thread in the same service.
+It uses the configured archive and backup paths on the mounted volume, and
+`GET /regional/india` remains read-only. Do not provision a separate worker or
+increase the service to multiple replicas: the SQLite lease prevents
+overlapping polls, but SQLite on a shared volume is not a multi-replica
+coordination service. A graceful restart stops and joins the poller before
+exiting; after an unclean kill its lease expires within five minutes, and
+workers recheck held leases every 30 seconds. Create consistent snapshots
+with `python -m src.regional_intelligence.imd_ingestion --backup`; primary
+evidence is retained indefinitely and the backup command rotates older
+snapshots only after a successful integrity check.
 
 Keep `SUPPLYBEACON_ADMIN_API_KEY` absent for the initial public demo: refresh
 then returns 401. If you later intentionally configure protected refresh,

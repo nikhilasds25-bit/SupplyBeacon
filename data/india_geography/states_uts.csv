@@ -1,0 +1,37 @@
+region_id,lgd_code,name,region_type,aliases,source_name,source_url
+IN:LGD:35,35,Andaman And Nicobar Islands,UNION_TERRITORY,Andaman and Nicobar Islands,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:28,28,Andhra Pradesh,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:12,12,Arunachal Pradesh,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:18,18,Assam,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:10,10,Bihar,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:4,4,Chandigarh,UNION_TERRITORY,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:22,22,Chhattisgarh,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:7,7,Delhi,UNION_TERRITORY,National Capital Territory of Delhi,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:30,30,Goa,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:24,24,Gujarat,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:6,6,Haryana,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:2,2,Himachal Pradesh,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:1,1,Jammu And Kashmir,UNION_TERRITORY,Jammu and Kashmir,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:20,20,Jharkhand,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:29,29,Karnataka,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:32,32,Kerala,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:37,37,Ladakh,UNION_TERRITORY,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:31,31,Lakshadweep,UNION_TERRITORY,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:23,23,Madhya Pradesh,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:27,27,Maharashtra,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:14,14,Manipur,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:17,17,Meghalaya,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:15,15,Mizoram,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:13,13,Nagaland,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:21,21,Odisha,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:34,34,Puducherry,UNION_TERRITORY,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:3,3,Punjab,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:8,8,Rajasthan,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:11,11,Sikkim,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:33,33,Tamil Nadu,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:36,36,Telangana,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:38,38,The Dadra And Nagar Haveli And Daman And Diu,UNION_TERRITORY,"Dadra and Nagar Haveli and Daman and Diu",Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:16,16,Tripura,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:5,5,Uttarakhand,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:9,9,Uttar Pradesh,STATE,,Local Government Directory,https://lgdirectory.gov.in/
+IN:LGD:19,19,West Bengal,STATE,,Local Government Directory,https://lgdirectory.gov.in/

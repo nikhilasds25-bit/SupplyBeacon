@@ -37,6 +37,19 @@ from src.agentic.tools import current_retriever, invalidate_retriever_cache
 from src.llm_agent.provider import OpenAICompatibleProvider, ProviderError
 from src.master_data.router import router as master_data_router
 from src.master_data.repository import connect as connect_master_database, generated_dir as master_generated_dir
+from src.bom.router import router as bom_router
+from src.regional_intelligence.router import router as regional_intelligence_router
+from src.regional_intelligence.imd_ingestion import (
+    configured_poll_interval,
+    run_imd_ingestion_loop,
+)
+
+
+def _is_persistent_deployment() -> bool:
+    return (
+        os.environ.get("RENDER", "").strip().casefold() == "true"
+        or bool(os.environ.get("RAILWAY_ENVIRONMENT_ID"))
+    )
 
 
 @asynccontextmanager
@@ -45,7 +58,26 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     master_generated_dir().mkdir(parents=True, exist_ok=True)
     connection = connect_master_database()
     connection.close()
-    yield
+    worker_stop_event = None
+    worker_thread = None
+    try:
+        if _is_persistent_deployment():
+            interval = configured_poll_interval()
+            worker_stop_event = threading.Event()
+            thread = threading.Thread(
+                target=run_imd_ingestion_loop,
+                kwargs={"interval_seconds": interval, "stop_event": worker_stop_event},
+                name="imd-cap-ingestion",
+                daemon=False,
+            )
+            thread.start()
+            worker_thread = thread
+        yield
+    finally:
+        if worker_stop_event is not None:
+            worker_stop_event.set()
+        if worker_thread is not None:
+            worker_thread.join()
 
 
 class QueryRequest(BaseModel):
@@ -105,6 +137,8 @@ class ScenarioExplanationResponse(BaseModel):
 
 app = FastAPI(title="ElectroGraph-AI GraphRAG API", lifespan=lifespan)
 app.include_router(master_data_router)
+app.include_router(bom_router)
+app.include_router(regional_intelligence_router)
 _configured_origins = os.getenv(
     "SUPPLYBEACON_ALLOWED_ORIGINS",
     "http://localhost:5173,http://127.0.0.1:5173",

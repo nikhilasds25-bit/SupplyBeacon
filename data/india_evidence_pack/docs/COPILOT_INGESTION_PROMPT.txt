@@ -1,0 +1,26 @@
+You are working inside my SupplyBeacon repository. I am providing a curated India Supply-Chain Evidence Pack in `data/india_evidence_pack/`.
+
+Before editing, inspect the existing `src/regional_intelligence/geography.py`, geography CSV template, current geography file, LGD/state models, regional API response schema, and all relevant tests. Preserve all existing work and do not overwrite existing geography data.
+
+Goal: safely integrate this source-attributed pack into SupplyBeacon's existing India Regional Intelligence layer.
+
+Rules:
+1. Map the pack to the actual existing parser schema; do not assume the column names match. If needed, add a dedicated import/normalisation layer and keep the raw source CSVs immutable.
+2. Use LGD as canonical administrative identity. If `data/india_evidence_pack/data/lgd_current/india_lgd_districts_current.csv` is present, use exact state/district code matches. Do not fuzzy-match, infer or invent LGD codes. Unresolved records must remain unresolved with a reason.
+3. Ports: 12 operational major + 68 operational OTMP records; keep the 2 notified major ports and 4 under-construction AP ports separate. Do not join state-only ports to districts or supplier sites. Do not use a port name as proof of a port-to-logistics-location relationship.
+4. EMC/CFC: ingest as approved cluster/CFC project evidence. Keep approval status distinct from operational status. Do not claim every project is operational; source says 9 units had started production across the programme but does not identify the nine.
+5. Semiconductor: ingest 12 ISM records as approved manufacturing project/facility candidates, not verified suppliers. A company/facility must not be linked to a brand, component or BOM line unless independent, source-attributed evidence supports the relationship.
+6. SEZ approvals are regulatory/land approval evidence, not operational evidence. Avoid duplicate facility nodes; link approvals to a project only when identity is exact and add an explicit `APPROVAL_FOR` relation with provenance.
+7. Alerts: this pack catalogs official sources; it does not contain live alert records. Do not convert source catalogue rows into disruption events. Preserve native alert IDs, issuer, issue timestamp, valid-from/valid-to, severity, geography and original URL when implementing adapters.
+8. Forecasts and warnings are not confirmed actual disruptions. Exact district warning may be joined to the matching LGD district only after canonical name/code mapping. Subdivision, basin, coastal segment, port ID and polygon alerts require their own matching logic. Do not propagate state-only warnings to districts or suppliers.
+9. Keep provenance on every imported node/edge: source name, URL, source publication date, retrieval date, source record ID, evidence class, location precision, verification status and caveats.
+10. Respect workspace boundaries and current security limitations. Never expose customer BOM data or mix customer workspaces.
+
+Implementation:
+- Add import validation and dry-run report first.
+- Add tests for exact LGD match, ambiguous duplicate district name, missing LGD code, state-only port, under-construction port, approved-but-not-operational facility, unverified supplier relationship, and forecast-vs-actual distinction.
+- Keep unresolved candidates visible in the UI, but prevent risk propagation from them.
+- Add a clear provenance/evidence panel in the India Regional Risk page.
+- Do not add fabricated lat/long values; no coordinates are provided for most records.
+- Run the full backend tests, frontend tests, production build and `git diff --check`.
+- Report exactly what is implemented, what remains unresolved, tests run, and do not deploy unless explicitly asked.

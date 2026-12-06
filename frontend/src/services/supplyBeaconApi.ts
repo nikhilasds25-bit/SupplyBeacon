@@ -101,6 +101,310 @@ export type LiveSituation = {
   why_risk:{headline:string;explanation:string;pipeline:Array<{label:string;count?:number;value?:string}>}
 }
 export type Snapshot = { summary:CurrentSummary; liveSituation:LiveSituation; entities:Entity[]; products:Entity[]; warehouses:Entity[]; suppliers:Entity[]; events:Event[]; metadata:Record<string,unknown>; graph_paths?: unknown[]; provenance:'DERIVED / RULE_BASED'|'DEMO FALLBACK'; error?:string; retry?:()=>void }
+export type IndiaGeographyRecord = {
+  region_id:string
+  region_type:string
+  name:string
+  parent_region_id:string|null
+  aliases:string[]
+  source_name:string
+  source_url:string|null
+  source_record_id:string|null
+  source_updated_at:string|null
+  verification_status:string
+  latitude:number|null
+  longitude:number|null
+  district_name_local?:string|null
+  district_short_name?:string|null
+  source_file_name?:string|null
+  source_file_sha256?:string|null
+  source_workbook_name?:string|null
+  source_workbook_sha256?:string|null
+}
+export type IndiaRegionalPath = {
+  path_id:string
+  nodes:string[]
+  relationships:Array<{
+    from:string
+    to:string
+    relationship:string
+    provenance:string
+    traversal_direction:string
+    graph_edge_source:string|null
+    graph_edge_target:string|null
+    source_reference:string|null
+  }>
+  region:IndiaGeographyRecord
+  state:string|null
+  supplier_site:Record<string,unknown>
+  supplier:Record<string,unknown>
+  component:Record<string,unknown>
+  bom_line:Record<string,unknown>
+  finished_product:Record<string,unknown>
+  bom_source_reference:string|null
+}
+export type IndiaRegionalEvidence = {
+  evidence_id:string
+  evidence_type:string
+  record_id?:string
+  cap_status?:string|null
+  message_type?:string|null
+  scope?:string|null
+  title?:string
+  headline?:string
+  description?:string|null
+  location?:string|null
+  area_desc?:string|null
+  source_alert_identifier?:string|null
+  sender?:string|null
+  references?:Array<{sender:string|null;identifier:string;sent:string|null}>
+  category?:string[]
+  alert_category?:string|null
+  areas?:Array<{
+    area_desc:string|null
+    geocodes:Array<{value_name:string|null;value:string|null}>
+    polygon?:string[]
+    circle?:string[]
+  }>
+  original_source_geography?:Array<Record<string,unknown>>
+  geography_matches?:Array<{
+    original_source_geography:Record<string,unknown>
+    matched_lgd_district_code:string|null
+    matched_state_lgd_code:string|null
+    matching_method:string
+    resolution_confidence:string
+    resolution_status:string
+    reason:string|null
+  }>
+  matched_lgd_district_codes?:string[]
+  matching_method?:string
+  resolution_confidence?:string
+  source_feed_freshness?:string
+  lifecycle_status?:string
+  lifecycle_reason?:string|null
+  retrieved_at?:string|null
+  archive_status?:string
+  archive_geography_resolution_status?:string
+  source_payload_archived?:boolean
+  source_payload_sha256?:string|null
+  state?:string|null
+  states?:string[]
+  district?:string|null
+  severity?:string
+  published_at?:string|null
+  observed_at?:string|null
+  source_updated_at?:string|null
+  event_start?:string|null
+  event_end?:string|null
+  valid_from?:string|null
+  valid_to?:string|null
+  event_status?:string
+  source_name?:string
+  source_url?:string|null
+  provenance?:string[]
+  operational_disruption_confirmed?:boolean
+  exposure?:{
+    status:string
+    event_status:string
+    eligibility_reason?:string
+    matched_regions:IndiaGeographyRecord[]
+    matched_bom_line_count:number
+    affected_component_count:number
+    affected_product_count:number
+    affected_components:Array<Record<string,unknown>>
+    affected_products:Array<Record<string,unknown>>
+    paths:IndiaRegionalPath[]
+    uncertainty:string[]
+  }
+  details?:unknown
+}
+export type IndiaRegionalResponse = {
+  workspace_id:string
+  generated_at:string
+  evidence_groups:Record<string,IndiaRegionalEvidence[]>
+  evidence_count:number
+  summary:Record<string,number>
+  sources:{
+    imd_cap:{
+      provider:string
+      source_name:string
+      source_url:string
+      documentation_url:string
+      source_page:string
+      status:string
+      freshness:string
+      fetched_at:string
+      last_build_at:string|null
+      warning_count:number
+      warnings:IndiaRegionalEvidence[]
+      errors:string[]
+      truncated:boolean
+      details_status?:string
+      retrieval_status?:string
+      archive_status?:string
+      archive_error?:string
+      archive_retrieval_id?:number|null
+      archived_alert_count?:number|null
+      archived_payload_count?:number|null
+      new_alert_message_count?:number
+      feed_payload_sha256?:string|null
+      ingestion_health?:{
+        last_attempted_at:string|null
+        last_successful_at:string|null
+        last_status:string
+        freshness:string
+        new_alert_count:number
+        updated_alert_count:number
+        cancelled_alert_count:number
+        archive_size_bytes:number
+        last_error:string|null
+      }
+    }
+    forecast_reference:Record<string,unknown>
+    geography:Record<string,unknown>
+  }
+  geography:{
+    regions:IndiaGeographyRecord[]
+    states:IndiaGeographyRecord[]
+    districts:IndiaGeographyRecord[]
+    industrial_clusters:IndiaGeographyRecord[]
+    ports:IndiaGeographyRecord[]
+    logistics_locations:IndiaGeographyRecord[]
+  }
+  unresolved_locations:Array<Record<string,unknown>>
+  unresolved_locations_truncated:boolean
+  graph:Record<string,unknown>
+  matching_contract:Record<string,unknown>
+  limitations:string[]
+}
+export type IndiaRegionalFilters = {
+  state?:string
+  district?:string
+  severity?:string
+  evidence_type?:string
+}
+export type IndiaEvidencePackProvenance = {
+  source_name?:string|null
+  source_url?:string|null
+  source_published_date?:string|null
+  retrieval_date?:string|null
+  source_record_id?:string|null
+  evidence_class?:string|null
+  location_precision?:string|null
+  verification_status?:string|null
+  caveats?:string[]
+}
+export type IndiaEvidencePackRecord = {
+  record_id:string
+  record_type:string
+  name?:string|null
+  status_as_of_source?:string|null
+  approval_status?:string|null
+  operational_status?:string|null
+  state_or_ut?:string|null
+  district_name_source_exact?:string|null
+  district_resolution?:{
+    status:string
+    region_id:string|null
+    canonical_name:string|null
+    reason:string
+  }
+  resolution?:{
+    status:string
+    region_id:string|null
+    canonical_name:string|null
+    state_lgd_code:string|null
+    lgd_district_code:string|null
+    matching_basis?:Record<string,unknown>|null
+    reason:string
+  }
+  risk_propagation_enabled:boolean
+  is_live_alert?:boolean
+  provenance:IndiaEvidencePackProvenance
+  [key:string]:unknown
+}
+export type IndiaEvidencePackResponse = {
+  pack_name:string
+  snapshot_date:string|null
+  mode:string
+  validation:{
+    status:string
+    errors:string[]
+    warnings:string[]
+    files:Array<{
+      path:string
+      row_count:number
+      expected_row_count:number
+      sha256:string|null
+      status:string
+    }>
+    raw_sources_immutable:boolean
+    active_geography_files_modified:boolean
+  }
+  lgd_district_master:{
+    available:boolean
+    record_count:number
+    canonical_identity:string
+  }
+  district_registry:{
+    status:string
+    verified_district_count:number
+    state_count_with_districts:number
+    state_count:number
+    resolved_candidate_count:number
+    unresolved_candidate_count:number
+    source_name:string
+    source_url:string
+    source_updated_at:string|null
+    retrieved_at:string|null
+    source_file_name:string|null
+    source_file_sha256:string|null
+    source_workbook_name:string|null
+    source_workbook_sha256:string|null
+    freshness:string
+    age_days:number|null
+    registry_path:string
+    validation_errors:string[]
+    candidate_mapping_errors:string[]
+    candidate_resolutions:Array<Record<string,unknown>>
+    limitations:string[]
+  }
+  summary:Record<string,number>
+  ports_by_status:Record<string,IndiaEvidencePackRecord[]>
+  emc_cfc_projects:IndiaEvidencePackRecord[]
+  semiconductor_projects:IndiaEvidencePackRecord[]
+  sez_approvals:IndiaEvidencePackRecord[]
+  approval_for_relations:Array<{
+    from:string
+    to:string
+    relationship:string
+    source_record_id:string
+    provenance:IndiaEvidencePackProvenance
+    risk_propagation_enabled:boolean
+  }>
+  district_name_candidates:IndiaEvidencePackRecord[]
+  sachet_scope_candidates:IndiaEvidencePackRecord[]
+  official_alert_sources:IndiaEvidencePackRecord[]
+  source_catalog:IndiaEvidencePackRecord[]
+  risk_propagation:{
+    enabled:boolean
+    reason:string
+  }
+}
+export function getIndiaRegionalIntelligence(
+  workspaceId:string,
+  filters:IndiaRegionalFilters = {},
+){
+  const params=new URLSearchParams({workspace_id:workspaceId})
+  for(const [key,value] of Object.entries(filters)){
+    if(value)params.set(key,value)
+  }
+  return request<IndiaRegionalResponse>(`/regional/india?${params.toString()}`)
+}
+export function getIndiaEvidencePack(){
+  return request<IndiaEvidencePackResponse>('/regional/india/evidence-pack')
+}
+
 export type ImpactTrace = { event:Event; graph_event_node_id:string; warehouses:Array<{node_id:string;name:string;product_ids:string[];location_ids?:string[]}>; product_ids:string[]; supplier_ids:string[]; product_paths?:unknown[]; supplier_paths?:Array<{supplier_id:string;brand_id:string;product_id:string;warehouse_id:string;location_ids:string[];event_id:string}>; risk_levels:Record<string,number>; product_risk_levels?:Record<string,number>; network_risk_levels?:Record<string,number>; provenance:string }
 export type RiskWatchlistRow = {entity_id:string;entity_name:string;entity_type:string;risk_score:number|null;risk_level:string;risk_availability:string;operational_event_count:number;active_signal_count:number;top_event:string|null;top_event_severity:string|null;location:string|null;inventory_relationship_available:boolean|null;catalog_only:boolean|null;risk_components:Record<string,number|null>;reason:string;updated_at:string|null}
 export type GraphNeighbor = {node_id:string;node_type:string;name:string;relationship:string;provenance:string;exposure_scope?:string;exposure_location?:string;resolution_provenance?:string}

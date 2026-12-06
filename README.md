@@ -145,6 +145,149 @@ Delivery estimates are a separate **rule-based scenario**: a retained baseline l
 
 **Network Management** supports local product, supplier, warehouse, location, and relationship records, validation, duplicate checks, deactivation, a change log, import preview/confirmation, and graph preview/publish. Published company data forms an overlay rather than editing the retained base datasets. Writes are disabled by default and require `SUPPLYBEACON_MASTER_WRITE_ENABLED=true` for local development. This flag is not user authentication or role-based authorization.
 
+## India regional risk intelligence
+
+The **India Regional Risk Intelligence** page uses `GET /regional/india` and
+the existing Customer BOM workspace; it does not introduce a second BOM store.
+The response separates current weather observations, forecast records, official
+IMD warnings, news reports, operational-event candidates, and explicitly
+confirmed operational disruptions. IMD CAP publication and validity times,
+feed freshness, warning areas, source references, and CAP geocodes are retained.
+Only public CAP `Alert`/`Update` messages with status `Actual` can produce
+potential BOM exposure; test, cancelled, or otherwise non-actionable messages
+remain visible as source evidence without exposure paths. An official warning
+is not treated as an observed weather condition or a confirmed business
+interruption.
+
+The default IMD source is
+[`https://cap-sources.s3.amazonaws.com/in-imd-en/rss.xml`](https://cap-sources.s3.amazonaws.com/in-imd-en/rss.xml),
+linked from the [IMD website](https://mausam.imd.gov.in/); see the
+[IMD CAP API documentation](https://mausam.imd.gov.in/Forecast/marquee_data/API_doc.pdf).
+The adapter follows at most ten official feed items, limits payload sizes and
+concurrent detail fetches and uses bounded HTTP timeouts. An in-process poller
+thread starts and stops with the existing Render/Railway API service lifespan.
+It fetches and archives exact RSS/CAP payload bytes and SHA-256 hashes,
+deduplicates message revisions, and tracks CAP Alert/Update/Cancel references.
+The Docker entry point runs one Uvicorn process; a SQLite lease also prevents
+overlapping ingestion runs. The default polling interval is 900 seconds and
+`SUPPLYBEACON_IMD_POLL_INTERVAL_SECONDS` accepts 60–86400 seconds. The worker
+retries transient failures at most twice with bounded backoff and records the
+last attempt/success, feed freshness, alert lifecycle counts, archive size,
+and last error. HTTP access denials are not retried. `GET /regional/india`
+reads the persisted result only: it does not fetch the feed, create the
+archive, or write geography resolution. After a worker outage, retained
+warnings are marked noncurrent.
+
+Render production requires a persistent disk mounted at `/var/data`; startup
+fails if it is absent or if the archive, backup, or existing application data
+paths point outside it. Configure the exact variables in
+[`deploy/RENDER.md`](deploy/RENDER.md). Keep one Render instance: SQLite is a
+single-instance store, not a multi-replica coordination layer.
+`SUPPLYBEACON_IMD_CAP_FEED_URL` is optional and restricted to approved HTTPS
+IMD/CAP hosts; the RSS adapter needs no API key. Primary source payloads and
+alert messages are retained indefinitely. Create a consistent SQLite backup
+with `python -m src.regional_intelligence.imd_ingestion --backup`; it uses the
+configured `SUPPLYBEACON_IMD_CAP_BACKUP_DIR` and keeps seven backups by default
+(`SUPPLYBEACON_IMD_CAP_BACKUP_KEEP`). Backups on the same disk are not a
+substitute for provider-level disk backups. Verify a backup with SQLite
+`PRAGMA integrity_check`; restore to a reviewed archive path while the API is
+stopped, then update `SUPPLYBEACON_IMD_CAP_ARCHIVE_PATH`. Unavailable, stale,
+superseded, cancelled, expired, or unarchived messages cannot produce current
+exposure.
+
+The bundled [`data/india_geography/states_uts.csv`](data/india_geography/states_uts.csv)
+contains the 28 states and 8 Union Territories identified by Local Government
+Directory (LGD) codes. The model accepts additional districts, industrial
+clusters, ports, and logistics locations through
+[`data/india_geography/geography_template.csv`](data/india_geography/geography_template.csv),
+configured with `SUPPLYBEACON_INDIA_GEOGRAPHY_CSV`. Imported records must
+include a source name, an HTTPS `.gov.in`/`.nic.in` source, a parent region, and
+a unique ID; coordinates are optional and are never generated. The normalized
+LGD registry at
+[`data/india_geography/lgd/normalized/india_lgd_districts_current.csv`](data/india_geography/lgd/normalized/india_lgd_districts_current.csv)
+contains 790 districts validated against the 36 existing State/UT codes.
+Industrial-cluster and port rows are still not bundled. Existing NetworkX
+location nodes are reported only with their recorded graph provenance; they
+are not treated as verified supplier-site links.
+
+Potential exposure requires a fresh, active/upcoming warning area to match a
+loaded district by an exact recognized LGD district code (with a matching
+state code when supplied), or by an exact unambiguous district name with state
+context where needed. It then requires an exact customer-supplied supplier-site
+district match and a complete existing BOM path:
+
+```text
+IMD warning → district → supplier site → supplier → component
+            → BOM line → finished product
+```
+
+Each path returns the district-source record, customer BOM source reference,
+graph relationship provenance, and reverse traversal where required. Statewide
+warnings are not expanded to all districts or suppliers. Customer site text is
+not independently geocoded. Unknown or conflicting CAP LGD identifiers remain
+unresolved; state-only, polygon, and circle scopes are not expanded to
+districts. A match indicates potential geographic exposure only, not site
+damage, inventory loss, or a confirmed disruption. The BOM does not establish
+on-hand inventory.
+
+Forecast references remain separate from IMD CAP warnings and weather
+observations; the existing India forecast dataset is simulated/demo data, not a
+live IMD forecast. News reports are not independent confirmation. The LGD
+district listing remains CAPTCHA-protected; the validated workbook was supplied
+by the user and was not downloaded by the application. Publicly usable official
+cluster and port registries were also unavailable. Seven of the nine evidence
+pack district candidates have a unique exact district-name match within their
+exact State LGD code; the other two remain unresolved. District records do not
+create supplier-site or risk-graph relationships, and no live customer-BOM
+exposure is asserted from this registry alone.
+
+**Observed source example (6 December 2026):** the configured IMD CAP feed was
+retrieved successfully, but its `lastBuildDate` was **27 September 2026** and
+it contained **zero alert items**. The integration correctly marked it
+**STALE**, not warning-free. No live alert or disruption-to-BOM path was
+retrieved. The district-warning API returned HTTP 401 and was not accessed
+further; no credentials or access restrictions were bypassed. The local geography load contains **36** LGD
+State/UT records and **790** LGD district records, but no cluster or port rows.
+The current graph
+contained 51 source-tagged logistics locations, but their recorded attribution
+did not include individual source URLs; they are not used to resolve BOM sites.
+No live warning-to-customer-BOM path was established. Test fixtures use
+explicitly synthetic districts and customer BOM rows and must not be presented
+as live evidence.
+
+### Curated India evidence pack
+
+The read-only `GET /regional/india/evidence-pack` endpoint validates the
+curated [`data/india_evidence_pack/`](data/india_evidence_pack/) snapshot and
+returns a provenance report for the regional page. It verifies the supplied
+SHA-256 manifest and expected CSV schemas/counts without rewriting the raw pack,
+the active geography files, or any customer workspace. The 6 December 2026
+snapshot lists 12 operational major ports and 68 operational OTMP ports
+separately from 2 notified major ports and 4 under-construction ports. It also
+contains 13 approved EMC/CFC project records, 12 approved semiconductor
+project candidates, 5 SEZ approval records, 15 official alert-source catalogue
+entries, and no live alerts.
+
+The pack does not include the LGD district master; the validated registry is
+maintained separately. Seven candidates resolve through a unique exact district
+name within the exact State LGD code, with the district code taken from the
+registry. Only a terminal “District” descriptor is removed; other spelling or
+name variants remain unresolved for review. The earlier evidence-pack location
+remains accepted as a legacy input; new imports use the normalized registry
+workflow documented in
+[`data/india_geography/lgd/README.md`](data/india_geography/lgd/README.md).
+Name-only matches do not create identities. No port, project, alert source,
+supplier, component, inventory, or customer BOM relationship is added to the
+operational risk graph by this dry run. Approval and operating status remain
+separate, and the nine programme-level EMC/CFC production units are not
+assigned to individual projects.
+
+The evidence pack catalogs additional official IMD, NDMA/SACHET, CWC, and
+INCOIS source endpoints, but it contains no live records from those providers.
+Those catalogue entries are not alerts and are not queried by this integration.
+The configured IMD CAP RSS adapter described above is the only active warning
+source here; freshness and access to each other provider remain unverified.
+
 ## GraphSAGE: published embeddings and reproducibility limits
 
 The public repository publishes [`node_embeddings.csv`](data/gnn_prediction/node_embeddings.csv). The retriever reports embedding availability only and explicitly performs **no vector similarity retrieval**. Neither current deterministic scoring nor the saved DataCo regressor is a GraphSAGE risk predictor.

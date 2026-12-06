@@ -1,0 +1,12 @@
+{
+  "lgd_district_code": "District LGD Code",
+  "district_name": "District Name (In English)",
+  "district_name_local": "District Name (In Local language)",
+  "district_short_name": "Short Name of District",
+  "state_lgd_code": "State Code",
+  "state_name": "State Name",
+  "administrative_status": "",
+  "effective_from": "",
+  "effective_to": "",
+  "source_record_id": "District LGD Code"
+}

@@ -1,3 +1,7 @@
 
 # Seed checksums use exact bytes, independent of checkout platform.
 deploy/seed/** -text
+
+# Preserve source-attributed geography bytes used by provenance checksums.
+data/india_evidence_pack/** -text whitespace=cr-at-eol
+data/india_geography/** -text whitespace=cr-at-eol

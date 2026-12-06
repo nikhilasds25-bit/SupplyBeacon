@@ -1,0 +1,10 @@
+{
+  "lgd_district_code": "exact downloaded district-code header",
+  "district_name": "exact downloaded district-name header",
+  "state_lgd_code": "exact downloaded state-code header",
+  "state_name": "exact downloaded state-name header",
+  "administrative_status": "exact downloaded status header",
+  "effective_from": "exact downloaded effective-from header",
+  "effective_to": "exact downloaded effective-to header",
+  "source_record_id": "exact downloaded record-id header"
+}

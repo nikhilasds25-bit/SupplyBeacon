@@ -8,9 +8,12 @@ from deploy.start import configuration
 
 @pytest.fixture(autouse=True)
 def clean_deployment_environment(monkeypatch):
-    for name in ("PORT", "RAILWAY_ENVIRONMENT_ID", "RAILWAY_VOLUME_MOUNT_PATH",
+    for name in ("PORT", "RENDER", "RAILWAY_ENVIRONMENT_ID", "RAILWAY_VOLUME_MOUNT_PATH",
                  "SUPPLYBEACON_MASTER_WRITE_ENABLED", "SUPPLYBEACON_LLM_ENABLED",
-                 "SUPPLYBEACON_ALLOWED_ORIGINS", "LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2"):
+                 "SUPPLYBEACON_ALLOWED_ORIGINS", "LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2",
+                 "SUPPLYBEACON_CURRENT_DATA_DIR", "SUPPLYBEACON_MASTER_DB_PATH",
+                 "SUPPLYBEACON_MASTER_GENERATED_DIR", "SUPPLYBEACON_IMD_CAP_ARCHIVE_PATH",
+                 "SUPPLYBEACON_IMD_CAP_BACKUP_DIR"):
         # Record absent keys too, so configuration() cannot leak direct env
         # mutations into later tests through setdefault or assignment.
         import os
@@ -57,11 +60,34 @@ def test_railway_requires_volume_and_paths_inside_it(monkeypatch, tmp_path):
     monkeypatch.setenv("RAILWAY_VOLUME_MOUNT_PATH", str(tmp_path))
     for name, relative in (("SUPPLYBEACON_CURRENT_DATA_DIR", "current"),
                            ("SUPPLYBEACON_MASTER_DB_PATH", "master/master.db"),
-                           ("SUPPLYBEACON_MASTER_GENERATED_DIR", "master/generated")):
+                           ("SUPPLYBEACON_MASTER_GENERATED_DIR", "master/generated"),
+                           ("SUPPLYBEACON_IMD_CAP_ARCHIVE_PATH", "imd_cap_archive.sqlite3"),
+                           ("SUPPLYBEACON_IMD_CAP_BACKUP_DIR", "backups")):
         monkeypatch.setenv(name, str(tmp_path / relative))
     assert configuration() == 8000
     monkeypatch.setenv("SUPPLYBEACON_CURRENT_DATA_DIR", str(tmp_path.parent / "outside"))
     with pytest.raises(RuntimeError, match="inside the Railway volume"):
+        configuration()
+
+
+def test_render_requires_mounted_disk_and_all_persistent_paths(monkeypatch, tmp_path):
+    monkeypatch.setenv("RENDER", "true")
+    root = Path("/var/data").resolve()
+    monkeypatch.setattr(Path, "is_dir", lambda _self: True)
+    monkeypatch.setattr(Path, "is_mount", lambda _self: False)
+    with pytest.raises(RuntimeError, match="Attach a Render persistent disk"):
+        configuration()
+    monkeypatch.setattr(Path, "is_mount", lambda _self: True)
+    for name, relative in (("SUPPLYBEACON_CURRENT_DATA_DIR", "current"),
+                           ("SUPPLYBEACON_MASTER_DB_PATH", "master/master.db"),
+                           ("SUPPLYBEACON_MASTER_GENERATED_DIR", "master/generated"),
+                           ("SUPPLYBEACON_IMD_CAP_ARCHIVE_PATH", "imd_cap_archive.sqlite3"),
+                           ("SUPPLYBEACON_IMD_CAP_BACKUP_DIR", "backups")):
+        monkeypatch.setenv(name, str(root / relative))
+
+    assert configuration() == 8000
+    monkeypatch.setenv("SUPPLYBEACON_IMD_CAP_ARCHIVE_PATH", str(tmp_path / "ephemeral.sqlite3"))
+    with pytest.raises(RuntimeError, match="inside the Render persistent disk"):
         configuration()
 
 

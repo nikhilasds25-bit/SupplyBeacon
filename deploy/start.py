@@ -1,9 +1,24 @@
-"""Public read-only container entry point; no collection or refresh at startup."""
+"""Start one API process with deployment-owned IMD polling."""
 from __future__ import annotations
 
 import os
 from pathlib import Path
 import sys
+
+
+def _validate_persistent_paths(
+    root: Path,
+    names: tuple[str, ...],
+    *,
+    provider: str,
+) -> None:
+    for name in names:
+        value = os.environ.get(name)
+        if not value or not Path(value).is_absolute():
+            raise RuntimeError(f"{name} must be an absolute persistent-volume path")
+        path = Path(value).resolve()
+        if not path.is_relative_to(root) or path == root:
+            raise RuntimeError(f"{name} must be inside the {provider}")
 
 
 def configuration() -> int:
@@ -21,18 +36,27 @@ def configuration() -> int:
     if not 1 <= port <= 65535:
         raise RuntimeError("PORT must be between 1 and 65535")
 
+    persistent_paths = (
+        "SUPPLYBEACON_CURRENT_DATA_DIR",
+        "SUPPLYBEACON_MASTER_DB_PATH",
+        "SUPPLYBEACON_MASTER_GENERATED_DIR",
+        "SUPPLYBEACON_IMD_CAP_ARCHIVE_PATH",
+        "SUPPLYBEACON_IMD_CAP_BACKUP_DIR",
+    )
+    if os.environ.get("RENDER", "").strip().casefold() == "true":
+        root = Path("/var/data").resolve()
+        if not root.is_dir() or not root.is_mount():
+            raise RuntimeError(
+                "Attach a Render persistent disk mounted at /var/data before starting"
+            )
+        _validate_persistent_paths(root, persistent_paths, provider="Render persistent disk")
+
     if os.environ.get("RAILWAY_ENVIRONMENT_ID"):
         mount = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
         if not mount:
             raise RuntimeError("Attach a Railway volume at /app/data/persistent before starting")
         root = Path(mount).resolve()
-        for name in ("SUPPLYBEACON_CURRENT_DATA_DIR", "SUPPLYBEACON_MASTER_DB_PATH", "SUPPLYBEACON_MASTER_GENERATED_DIR"):
-            value = os.environ.get(name)
-            if not value or not Path(value).is_absolute():
-                raise RuntimeError(f"{name} must be an absolute persistent-volume path")
-            path = Path(value).resolve()
-            if not path.is_relative_to(root) or path == root:
-                raise RuntimeError(f"{name} must be inside the Railway volume")
+        _validate_persistent_paths(root, persistent_paths, provider="Railway volume")
     return port
 
 
