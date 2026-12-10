@@ -83,14 +83,14 @@ def _configure_archive(monkeypatch, tmp_path: Path) -> Path:
 def test_worker_deduplicates_polling_and_records_health(monkeypatch, tmp_path) -> None:
     _configure_archive(monkeypatch, tmp_path)
 
-    first = run_imd_ingestion_once(fetch=lambda now=None: _feed_result())
-    second = run_imd_ingestion_once(fetch=lambda now=None: _feed_result())
+    first = run_imd_ingestion_once(now=NOW, fetch=lambda now=None: _feed_result())
+    second = run_imd_ingestion_once(now=NOW, fetch=lambda now=None: _feed_result())
 
     assert first["ingestion_run"]["status"] == "SUCCEEDED"
     assert first["new_alert_count"] == 1
     assert second["ingestion_run"]["status"] == "SUCCEEDED"
     assert second["new_alert_count"] == 0
-    feed = read_latest_imd_feed()
+    feed = read_latest_imd_feed(now=NOW)
     health = feed["ingestion_health"]
     assert health["last_attempted_at"]
     assert health["last_successful_at"]
