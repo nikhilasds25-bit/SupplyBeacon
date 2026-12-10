@@ -430,7 +430,7 @@ def test_source_outage_preserves_last_feed_only_as_noncurrent_evidence(monkeypat
     imd_cap.clear_imd_warning_cache()
 
     assert imd_cap.get_imd_warning_feed()["status"] == "AVAILABLE"
-    monkeypatch.setattr(imd_cap, "_cached_at", 0.0)
+    monkeypatch.setattr(imd_cap, "_cached_at", -imd_cap.CACHE_TTL_SECONDS)
     retained = imd_cap.get_imd_warning_feed()
 
     assert retained["status"] == "UNAVAILABLE"
